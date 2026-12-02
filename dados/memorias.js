@@ -13,8 +13,8 @@
     x, y      — posição dentro da constelação (de -300 a 300 na horizontal,
                 de -210 a 210 na vertical; y negativo = mais pra cima)
     titulo    — o nome da memória
-    data      — "2026-08-10" (ou null se ainda não aconteceu)
-    acesa     — true = já vivemos · false = ainda vamos (fica tracejada)
+    data      — "2026-08-10", ou só "2025-10" se não lembrar o dia (null se ainda não aconteceu)
+    acesa     — true = já vivemos · false = ainda vamos (fica apagadinha)
     texto     — um parágrafo, ou uma lista de parágrafos ["...", "..."]
     quem      — (opcional) quem apresentou, nas noites de slides
     fotos     — (opcional) [{ src: "fotos/arquivo.jpg", legenda: "..." }]
@@ -43,7 +43,7 @@ window.CEU = {
           data: "2026-12-02",
           texto: [
             "Eu penso no amor como dois barquinhos num céu escuro. As estrelas são os pontos que brilham e fazem a gente ir atrás delas. E, de tanto ir atrás, a gente vai desenhando as nossas próprias constelações: as coisas que a gente ama.",
-            "O e-ciano é onde eu quero guardar essas constelações. Cada estrela é uma memória. As tracejadas são as que a gente ainda vai acender junto.",
+            "O e-ciano é onde eu quero guardar essas constelações. Cada estrela é uma memória. As mais apagadinhas são as que a gente ainda vai acender junto.",
             "Esse céu não termina aqui. Cada noite nova vira estrela."
           ]
         }
@@ -54,41 +54,58 @@ window.CEU = {
     {
       id: "enemies-to-lovers",
       nome: "Enemies to Lovers",
-      sub: "como a gente se achou",
+      sub: "as pontas da ferradura se encontram",
       altura: 20,
+      // as estrelas seguem a ferradura: começam numa ponta, passam pelo centro e terminam na outra
       estrelas: [
         {
-          id: "ei-amgg", x: -280, y: 80, acesa: true, grande: true,
+          id: "festa-halloween", x: -82, y: 191, acesa: true, grande: true,
+          titulo: "A sua festa de Halloween",
+          data: "2025-10",
+          texto: "Foi na sua festa de Halloween que eu te conheci."
+        },
+        {
+          id: "el-matador", x: -230, y: 45, acesa: true,
+          titulo: "El Matador",
+          data: "2025-10",
+          texto: [
+            "Depois fomos pro El Matador: eu, você e Pilla.",
+            "Lá eu contei que gosto do Missão. Foi um baque enorme. Você numa ponta da ferradura, eu na outra.",
+            "Ninguém naquela mesa apostaria no que veio depois."
+          ]
+        },
+        {
+          id: "ei-amgg", x: -192, y: -155, acesa: true,
           titulo: "Ei amgg",
           data: "2026-08-10",
           texto: "Quase meia-noite de uma segunda-feira. Você puxou conversa pedindo desculpa pelo horário e me chamando pra um rolê. Descobrimos que a gente morava do lado. Naquela madrugada mesmo a gente se viu."
         },
         {
-          id: "projetor", x: -150, y: -40, acesa: true,
+          id: "projetor", x: 0, y: -245, acesa: true,
           titulo: "Projetor na parede",
           data: "2026-08-15",
           texto: "Filme projetado na parede do quarto e a ideia de desenhar por cima da projeção."
         },
         {
-          id: "cafe-da-manha", x: -20, y: 60, acesa: true,
+          id: "cafe-da-manha", x: 192, y: -155, acesa: true,
           titulo: "Bons cafés da manhã",
           data: "2026-08-19",
           texto: "“Eu faço bons cafés da manhã.” Fez mesmo."
         },
         {
-          id: "seis-horas", x: 110, y: -90, acesa: true,
+          id: "seis-horas", x: 230, y: 45, acesa: true,
           titulo: "Seis horas de política",
           data: "2026-08-20",
-          texto: "A primeira conversa que virou madrugada. Cada um de um lado, os dois tentando entender o mundo pelo jeito do outro. Foi aí que nasceu o nosso enemies to lovers."
+          texto: "A primeira conversa que virou madrugada. Cada um de um lado, os dois tentando entender o mundo pelo jeito do outro. O baque do El Matador virou conversa."
         },
         {
-          id: "piscina", x: 250, y: -10, acesa: true,
+          id: "piscina", x: 82, y: 191, acesa: true,
           titulo: "Primeiro date de piscina",
           data: "2026-09-26",
           texto: "Você me levou pro seu clube. Você ama nadar, e eu amei te ver na água."
         }
       ],
-      ligacoes: [["ei-amgg", "projetor"], ["projetor", "cafe-da-manha"], ["cafe-da-manha", "seis-horas"], ["seis-horas", "piscina"]]
+      ligacoes: [["festa-halloween", "el-matador"], ["el-matador", "ei-amgg"], ["ei-amgg", "projetor"], ["projetor", "cafe-da-manha"], ["cafe-da-manha", "seis-horas"], ["seis-horas", "piscina"]]
     },
 
     {

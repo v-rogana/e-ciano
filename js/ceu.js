@@ -3,9 +3,9 @@
 
    Controles
      céu inteiro:   ← → / A D  troca de constelação · ↑ / W / Enter entra
-     constelação:   setas / WASD  andam de estrela em estrela · Enter abre · Esc volta
-                    (↓ / S na estrela mais baixa também volta)
-     memória:       ← → / A D  estrela anterior / próxima · Esc fecha
+     constelação:   ← → / A D  memória anterior / próxima, na ordem, passando de uma constelação pra outra
+                    ↑ / W / Enter abre a memória · ↓ / S / Esc volta pro céu inteiro
+     memória:       ← → / A D  memória anterior / próxima · ↓ / S / Esc fecha
      toque:         deslize pro lado, toque pra entrar, toque na estrela pra ver, toque de novo pra abrir
 */
 (() => {
@@ -22,44 +22,79 @@
   const ESPACO = 1250;
   const MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
 
-  /* Figuras-fantasma atrás de cada constelação (coordenadas das estrelas).
-     Constelação nova sem figura aqui simplesmente fica sem desenho. */
+  /* Figuras atrás de cada constelação (mesmas coordenadas das estrelas).
+     Viram fumaça colorida e um traço fino. Constelação sem figura fica só com a névoa. */
   const FIGURAS = {
-    "estrela-guia":
-      "M0,-175 L16,-16 L175,0 L16,16 L0,175 L-16,16 L-175,0 L-16,-16 Z" +
-      "M88,-88 L9,0 L88,88 L0,9 L-88,88 L-9,0 L-88,-88 L0,-9 Z" +
-      "M122,0 A122,122 0 1 1 -122,0 A122,122 0 1 1 122,0 Z",
-    "enemies-to-lovers":
-      "M-270,160 L130,-210 M-250,175 L-292,138 M-240,150 L-208,124" +
-      "M270,160 L-130,-210 M250,175 L292,138 M240,150 L208,124" +
-      "M0,105 C-40,75 -215,-10 -190,-115 C-172,-185 -60,-195 0,-110 C60,-195 172,-185 190,-115 C215,-10 40,75 0,105 Z",
-    "noites-de-slides":
-      "M-275,-205 L275,-205 M-250,-185 L250,-185 L250,92 L-250,92 Z" +
-      "M-170,40 L-95,-25 L-20,5 L70,-85 L165,-45" +
-      "M0,92 L0,140 L-115,235 M0,140 L115,235 M0,140 L0,238",
-    "pelas-lentes":
-      "M-285,-120 L-150,-120 L-118,-178 L118,-178 L150,-120 L285,-120 Q305,-120 305,-100 L305,195 Q305,215 285,215 L-285,215 Q-305,215 -305,195 L-305,-100 Q-305,-120 -285,-120 Z" +
-      "M140,15 A140,140 0 1 1 -140,15 A140,140 0 1 1 140,15 Z" +
-      "M92,15 A92,92 0 1 1 -92,15 A92,92 0 1 1 92,15 Z" +
-      "M205,-165 L262,-165 L262,-135 L205,-135 Z",
-    "odisseia":
-      "M-315,50 L315,50 L212,178 L-212,178 Z" +
-      "M10,50 L10,-262 M10,-262 L66,-248 L10,-234" +
-      "M24,-240 Q218,-122 202,22 L24,22 Z" +
-      "M-4,-205 Q-192,-92 -188,22 L-4,22 Z" +
-      "M-335,212 Q-285,192 -235,212 T-135,212 T-35,212 T65,212 T165,212 T265,212 T335,212",
-    "marciano":
-      "M-335,45 C-285,-55 -212,-58 -170,2 S-62,102 -10,42 S100,-58 160,2 S262,82 325,2" +
-      "M-335,125 C-285,25 -212,22 -170,82 S-62,182 -10,122 S100,22 160,82 S262,162 325,82" +
-      "M255,-170 A44,44 0 1 1 167,-170 A44,44 0 1 1 255,-170 Z" +
-      "M135,-150 A80,22 -14 1 0 287,-190 A80,22 -14 1 0 135,-150 Z",
-    "ceu-do-teto":
-      "M-295,-8 L0,-255 L295,-8" +
-      "M-238,-45 L-238,210 L238,210 L238,-45" +
-      "M-48,210 L-48,108 Q0,70 48,108 L48,210" +
-      "M118,28 L192,28 L192,102 L118,102 Z M155,28 L155,102 M118,65 L192,65" +
-      "M150,-128 L150,-188 L196,-188 L196,-90"
+    "estrela-guia": {
+      d: "M0,-175 L16,-16 L175,0 L16,16 L0,175 L-16,16 L-175,0 L-16,-16 Z" +
+         "M88,-88 L9,0 L88,88 L0,9 L-88,88 L-9,0 L-88,-88 L0,-9 Z" +
+         "M122,0 A122,122 0 1 1 -122,0 A122,122 0 1 1 122,0 Z"
+    },
+    "enemies-to-lovers": {
+      // a teoria da ferradura: as pontas quase se tocam, e ali a gente se beija
+      d: "M-92,220 A270,255 0 1 1 92,220 L72,163 A210,195 0 1 0 -72,163 Z" +
+         // Ciano, na ponta esquerda
+         "M-1,121 A20,20 0 1 1 -41,121 A20,20 0 1 1 -1,121 Z" +
+         "M-36,140 C-62,150 -80,190 -88,262 M-14,140 C-6,165 -8,205 -18,262" +
+         "M-34,104 C-52,96 -60,112 -54,128 M-14,152 C4,160 22,160 34,152" +
+         // Victor, na ponta direita
+         "M45,114 A22,22 0 1 1 1,114 A22,22 0 1 1 45,114 Z" +
+         "M38,134 C64,146 84,188 92,262 M14,136 C6,162 8,204 18,262" +
+         "M12,150 C-6,166 -26,168 -40,160" +
+         // coraçãozinho
+         "M0,78 C-4,70 -16,70 -16,80 C-16,88 -6,94 0,100 C6,94 16,88 16,80 C16,70 4,70 0,78 Z",
+      rotulos: [
+        { t: "centro", x: 0, y: -292 },
+        { t: "esquerda", x: -266, y: 122 },
+        { t: "direita", x: 266, y: 122 },
+        { t: "extrema esquerda", x: -110, y: 262, a: "end" },
+        { t: "extrema direita", x: 110, y: 262, a: "start" }
+      ]
+    },
+    "noites-de-slides": {
+      d: "M-275,-205 L275,-205 M-250,-185 L250,-185 L250,92 L-250,92 Z" +
+         "M-170,40 L-95,-25 L-20,5 L70,-85 L165,-45" +
+         "M0,92 L0,140 L-115,235 M0,140 L115,235 M0,140 L0,238"
+    },
+    "pelas-lentes": {
+      d: "M-285,-120 L-150,-120 L-118,-178 L118,-178 L150,-120 L285,-120 Q305,-120 305,-100 L305,195 Q305,215 285,215 L-285,215 Q-305,215 -305,195 L-305,-100 Q-305,-120 -285,-120 Z" +
+         "M140,15 A140,140 0 1 1 -140,15 A140,140 0 1 1 140,15 Z" +
+         "M92,15 A92,92 0 1 1 -92,15 A92,92 0 1 1 92,15 Z" +
+         "M205,-165 L262,-165 L262,-135 L205,-135 Z"
+    },
+    "odisseia": {
+      d: "M-315,50 L315,50 L212,178 L-212,178 Z" +
+         "M10,50 L10,-262 M10,-262 L66,-248 L10,-234" +
+         "M24,-240 Q218,-122 202,22 L24,22 Z" +
+         "M-4,-205 Q-192,-92 -188,22 L-4,22 Z" +
+         "M-335,212 Q-285,192 -235,212 T-135,212 T-35,212 T65,212 T165,212 T265,212 T335,212"
+    },
+    "marciano": {
+      d: "M-335,45 C-285,-55 -212,-58 -170,2 S-62,102 -10,42 S100,-58 160,2 S262,82 325,2" +
+         "M-335,125 C-285,25 -212,22 -170,82 S-62,182 -10,122 S100,22 160,82 S262,162 325,82" +
+         "M255,-170 A44,44 0 1 1 167,-170 A44,44 0 1 1 255,-170 Z" +
+         "M135,-150 A80,22 -14 1 0 287,-190 A80,22 -14 1 0 135,-150 Z"
+    },
+    "ceu-do-teto": {
+      d: "M-295,-8 L0,-255 L295,-8" +
+         "M-238,-45 L-238,210 L238,210 L238,-45" +
+         "M-48,210 L-48,108 Q0,70 48,108 L48,210" +
+         "M118,28 L192,28 L192,102 L118,102 Z M155,28 L155,102 M118,65 L192,65" +
+         "M150,-128 L150,-188 L196,-188 L196,-90"
+    }
   };
+
+  // a cor da névoa de cada constelação
+  const CORES = {
+    "estrela-guia": ["232,204,160", "196,176,232", "250,226,190"],
+    "enemies-to-lovers": ["214,92,126", "164,84,176", "238,146,156"],
+    "noites-de-slides": ["72,172,196", "64,124,206", "120,200,210"],
+    "pelas-lentes": ["154,112,214", "112,92,196", "204,154,226"],
+    "odisseia": ["52,150,172", "42,112,166", "96,192,194"],
+    "marciano": ["214,112,72", "184,86,64", "84,180,204"],
+    "ceu-do-teto": ["92,192,124", "62,152,112", "156,212,142"]
+  };
+  const CORES_EXTRAS = [["200,150,220", "150,120,210"], ["90,180,200", "70,130,210"], ["220,140,110", "190,100,140"], ["110,200,150", "80,160,140"]];
 
   /* ---------------- dados ---------------- */
   const consts = (window.CEU?.constelacoes || []).map((c, i) => {
@@ -76,11 +111,14 @@
       if (!ok) console.warn(`e-ciano: ligação com estrela que não existe em "${c.id}"`);
       return ok;
     });
+    const fig = FIGURAS[c.id];
     return {
       ...c, i, estrelas, lig,
       cx: i * ESPACO, cy: c.altura || 0,
       bb: { x0, x1, y0, y1 },
-      fig: FIGURAS[c.id] ? new Path2D(FIGURAS[c.id]) : null,
+      fig: fig ? new Path2D(fig.d) : null,
+      rotulos: fig?.rotulos || [],
+      cores: CORES[c.id] || CORES_EXTRAS[i % CORES_EXTRAS.length],
       figA: 0, foco: 0, dim: 1, revela: 1, revelaT0: -1, ultSel: 0
     };
   });
@@ -92,7 +130,6 @@
   let atual = 0, sel = 0;
   const cam = { x: 0, y: 0, s: 0.5, ox: 0, oy: 0 };
   let tw = null;
-  let camVx = 0, camXAnt = 0;
   const efeitos = [];
   let gradCeu, gradMar, neb, NW = 1, poeira = [], larguraPoeira = 1;
 
@@ -108,42 +145,78 @@
       return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
     };
   }
+  const semente = (s) => [...s].reduce((h, ch) => (Math.imul(h, 31) + ch.charCodeAt(0)) | 0, 7);
 
-  /* ---------------- sprites de luz ---------------- */
-  function sprite(tam, desenho) {
+  /* ---------------- brilho de estrela ---------------- */
+  const brilho = (() => {
     const c = document.createElement("canvas");
-    c.width = c.height = tam;
-    desenho(c.getContext("2d"), tam / 2);
-    return c;
-  }
-  const brilho = sprite(128, (g, m) => {
-    const r = g.createRadialGradient(m, m, 0, m, m, m);
+    c.width = c.height = 128;
+    const g = c.getContext("2d");
+    const r = g.createRadialGradient(64, 64, 0, 64, 64, 64);
     r.addColorStop(0, "rgba(255,255,255,1)");
-    r.addColorStop(0.07, "rgba(235,246,255,.95)");
-    r.addColorStop(0.2, "rgba(160,210,255,.38)");
-    r.addColorStop(0.5, "rgba(90,150,255,.09)");
-    r.addColorStop(1, "rgba(60,110,255,0)");
-    g.fillStyle = r; g.fillRect(0, 0, m * 2, m * 2);
-  });
-  const raios = sprite(256, (g, m) => {
-    g.globalCompositeOperation = "lighter";
-    const raio = (ang, comp, larg, a) => {
-      g.save(); g.translate(m, m); g.rotate(ang);
-      const lg = g.createLinearGradient(-comp, 0, comp, 0);
-      lg.addColorStop(0, "rgba(160,210,255,0)");
-      lg.addColorStop(0.5, `rgba(240,250,255,${a})`);
-      lg.addColorStop(1, "rgba(160,210,255,0)");
-      g.fillStyle = lg;
-      g.beginPath(); g.moveTo(-comp, 0); g.lineTo(0, -larg); g.lineTo(comp, 0); g.lineTo(0, larg); g.closePath(); g.fill();
-      g.restore();
-    };
-    raio(0, m, 2.2, 0.95);
-    raio(Math.PI / 2, m * 0.92, 2.2, 0.95);
-    raio(Math.PI / 4, m * 0.42, 1.4, 0.45);
-    raio(-Math.PI / 4, m * 0.42, 1.4, 0.45);
-  });
+    r.addColorStop(0.06, "rgba(255,252,244,.9)");
+    r.addColorStop(0.18, "rgba(255,240,225,.32)");
+    r.addColorStop(0.45, "rgba(210,215,255,.07)");
+    r.addColorStop(1, "rgba(200,210,255,0)");
+    g.fillStyle = r;
+    g.fillRect(0, 0, 128, 128);
+    return c;
+  })();
 
-  /* ---------------- medidas, nebulosa e poeira ---------------- */
+  /* ---------------- névoa de cada constelação ---------------- */
+  function construirNuvem(c) {
+    const K = 0.7;
+    const pad = 240;
+    const x0 = c.bb.x0 - pad, y0 = c.bb.y0 - pad;
+    const w = c.bb.x1 - c.bb.x0 + pad * 2, h = c.bb.y1 - c.bb.y0 + pad * 2;
+    const tela = document.createElement("canvas");
+    tela.width = Math.ceil(w * K); tela.height = Math.ceil(h * K);
+    const g = tela.getContext("2d");
+    g.setTransform(K, 0, 0, K, -x0 * K, -y0 * K);
+    const rnd = aleatorio(semente(c.id));
+    const cor = () => c.cores[(rnd() * c.cores.length) | 0];
+    const bw = c.bb.x1 - c.bb.x0, bh = c.bb.y1 - c.bb.y0;
+    const bolha = (x, y, r, rgb, a) => {
+      const rg = g.createRadialGradient(x, y, 0, x, y, r);
+      rg.addColorStop(0, `rgba(${rgb},${a})`);
+      rg.addColorStop(0.45, `rgba(${rgb},${a * 0.45})`);
+      rg.addColorStop(1, `rgba(${rgb},0)`);
+      g.fillStyle = rg;
+      g.fillRect(x - r, y - r, r * 2, r * 2);
+    };
+    g.globalCompositeOperation = "lighter";
+    for (let k = 0; k < 46; k++) {
+      bolha(c.bb.x0 + rnd() * bw, c.bb.y0 + rnd() * bh, 60 + rnd() * 190, cor(), 0.02 + rnd() * 0.035);
+    }
+    for (const e of c.estrelas) {
+      for (let k = 0; k < 4; k++) bolha(e.x + (rnd() - 0.5) * 170, e.y + (rnd() - 0.5) * 170, 50 + rnd() * 130, cor(), 0.03 + rnd() * 0.04);
+    }
+    if (c.fig) {
+      g.lineJoin = "round"; g.lineCap = "round";
+      for (const [lw, a] of [[130, 0.02], [80, 0.026], [44, 0.03], [20, 0.022]]) {
+        g.strokeStyle = `rgba(${c.cores[0]},${a})`;
+        g.lineWidth = lw;
+        g.stroke(c.fig);
+      }
+    }
+    // fiapos escuros pra virar fumaça e não mancha
+    g.globalCompositeOperation = "destination-out";
+    for (let k = 0; k < 70; k++) {
+      bolha(c.bb.x0 - 60 + rnd() * (bw + 120), c.bb.y0 - 60 + rnd() * (bh + 120), 16 + rnd() * 60, "0,0,0", 0.25 + rnd() * 0.4);
+    }
+    // poeirinha de estrelas dentro da névoa
+    g.globalCompositeOperation = "lighter";
+    for (let k = 0; k < 320; k++) {
+      const gx = (rnd() + rnd() + rnd() - 1.5) / 1.5, gy = (rnd() + rnd() + rnd() - 1.5) / 1.5;
+      const x = (c.bb.x0 + c.bb.x1) / 2 + gx * bw * 0.7, y = (c.bb.y0 + c.bb.y1) / 2 + gy * bh * 0.7;
+      g.fillStyle = `rgba(255,250,240,${0.12 + rnd() * 0.5})`;
+      const t = rnd() > 0.95 ? 2.2 : 1.3;
+      g.fillRect(x, y, t, t);
+    }
+    c.nuvem = { tela, x0, y0, w, h };
+  }
+
+  /* ---------------- medidas, céu de fundo e poeira ---------------- */
   function medir() {
     vw = innerWidth; vh = innerHeight;
     dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -154,93 +227,76 @@
     barcosSvg.setAttribute("viewBox", `0 0 ${vw} ${vh}`);
 
     gradCeu = ctx.createLinearGradient(0, 0, 0, horiz);
-    gradCeu.addColorStop(0, "#03050d");
-    gradCeu.addColorStop(0.55, "#070d22");
-    gradCeu.addColorStop(1, "#0f1d40");
+    gradCeu.addColorStop(0, "#04050a");
+    gradCeu.addColorStop(0.6, "#080b16");
+    gradCeu.addColorStop(1, "#161d30");
     gradMar = ctx.createLinearGradient(0, horiz, 0, vh);
-    gradMar.addColorStop(0, "#0a1630");
-    gradMar.addColorStop(0.25, "#050b1a");
-    gradMar.addColorStop(1, "#02040a");
+    gradMar.addColorStop(0, "#0d1324");
+    gradMar.addColorStop(0.3, "#070a14");
+    gradMar.addColorStop(1, "#030409");
 
-    construirNebulosa();
+    construirFundo();
     semearPoeira();
   }
 
-  function construirNebulosa() {
+  function construirFundo() {
     const rnd = aleatorio(20260810);
     NW = Math.round(Math.max(vw, 900) * 2.6);
     const NH = Math.max(200, horiz);
     neb = document.createElement("canvas");
     neb.width = NW; neb.height = NH;
     const g = neb.getContext("2d");
-    const faixa = (x) => NH * (0.36 + 0.14 * Math.sin((x / NW) * Math.PI * 4 + 1.2) + 0.05 * Math.sin((x / NW) * Math.PI * 10));
+    const faixa = (x) => NH * (0.42 + 0.12 * Math.sin((x / NW) * Math.PI * 4 + 1.2));
     const nuvem = (x, y, r, cor, a) => {
       for (const dx of [0, -NW, NW]) {
         const xx = x + dx;
         if (xx + r < 0 || xx - r > NW) continue;
         const rg = g.createRadialGradient(xx, y, 0, xx, y, r);
         rg.addColorStop(0, `rgba(${cor},${a})`);
-        rg.addColorStop(0.55, `rgba(${cor},${a * 0.35})`);
         rg.addColorStop(1, `rgba(${cor},0)`);
         g.fillStyle = rg;
         g.fillRect(xx - r, y - r, r * 2, r * 2);
       }
     };
     g.globalCompositeOperation = "lighter";
-    const cores = ["58,105,205", "86,70,185", "36,140,185", "110,92,210", "48,82,170", "70,160,210"];
+    const cores = ["120,130,170", "150,130,170", "110,140,160", "170,150,150"];
     const esc = NH / 700;
-    for (let n = 0; n < 190; n++) {
+    for (let n = 0; n < 110; n++) {
       const x = rnd() * NW;
-      const y = faixa(x) + (rnd() - 0.5) * NH * 0.6 * rnd();
-      nuvem(x, y, (70 + rnd() * 280) * esc, cores[(rnd() * cores.length) | 0], 0.018 + rnd() * 0.05);
+      nuvem(x, faixa(x) + (rnd() - 0.5) * NH * 0.4 * rnd(), (80 + rnd() * 240) * esc, cores[(rnd() * cores.length) | 0], 0.01 + rnd() * 0.022);
     }
-    for (let n = 0; n < 14; n++) {
-      const x = rnd() * NW;
-      nuvem(x, faixa(x) + (rnd() - 0.5) * 80, (60 + rnd() * 120) * esc, "205,160,130", 0.012 + rnd() * 0.02);
-    }
-    // poeira da via láctea
-    for (let n = 0; n < 5200; n++) {
+    for (let n = 0; n < 4200; n++) {
       const x = rnd() * NW;
       const gss = (rnd() + rnd() + rnd() - 1.5) / 1.5;
-      const y = faixa(x) + gss * NH * 0.2;
-      const a = 0.08 + rnd() * 0.45;
-      g.fillStyle = rnd() > 0.8 ? `rgba(190,225,255,${a})` : `rgba(240,245,255,${a})`;
-      const t = rnd() > 0.97 ? 1.6 : 0.9;
-      g.fillRect(x, y, t, t);
+      g.fillStyle = `rgba(245,242,235,${0.06 + rnd() * 0.32})`;
+      g.fillRect(x, faixa(x) + gss * NH * 0.16, 0.9, 0.9);
     }
-    // faixas escuras de poeira
     g.globalCompositeOperation = "destination-out";
-    for (let n = 0; n < 70; n++) {
+    for (let n = 0; n < 60; n++) {
       const x = rnd() * NW;
-      const y = faixa(x) + (rnd() - 0.5) * NH * 0.12;
-      nuvem(x, y, (30 + rnd() * 110) * esc, "0,0,0", 0.18 + rnd() * 0.25);
+      nuvem(x, faixa(x) + (rnd() - 0.5) * NH * 0.1, (30 + rnd() * 100) * esc, "0,0,0", 0.2 + rnd() * 0.25);
     }
   }
 
   function semearPoeira() {
     larguraPoeira = vw * 1.6;
-    const n = Math.round((larguraPoeira * horiz) / 2400);
+    const n = Math.round((larguraPoeira * horiz) / 2200);
     const rnd = aleatorio(31);
-    poeira = Array.from({ length: n }, () => {
-      const grande = rnd() > 0.94;
-      return {
-        x: rnd() * larguraPoeira,
-        y: Math.pow(rnd(), 1.1) * horiz * 0.99,
-        r: grande ? 0.9 + rnd() * 0.9 : 0.35 + rnd() * 0.6,
-        a: 0.25 + rnd() * 0.6,
-        f: 0.4 + rnd() * 1.8,
-        p: rnd() * 6.28,
-        az: rnd() > 0.8
-      };
-    });
+    poeira = Array.from({ length: n }, () => ({
+      x: rnd() * larguraPoeira,
+      y: Math.pow(rnd(), 1.1) * horiz * 0.99,
+      r: rnd() > 0.95 ? 0.8 + rnd() * 0.7 : 0.3 + rnd() * 0.5,
+      a: 0.25 + rnd() * 0.6,
+      f: 0.4 + rnd() * 1.8,
+      p: rnd() * 6.28,
+      quente: rnd() > 0.85
+    }));
   }
 
   /* ---------------- câmera ---------------- */
   function areaUtil() {
     const pb = $("#placa").getBoundingClientRect();
-    const top = Math.max(pb.bottom + 18, vh * 0.16);
-    const bottom = horiz - 22;
-    return { top, bottom };
+    return { top: Math.max(pb.bottom + 18, vh * 0.16), bottom: horiz - 22 };
   }
 
   function enquadrar(c) {
@@ -261,7 +317,7 @@
     if (modo === "foco") return { x: f.x, y: f.y, s: f.s, ox: vw / 2, oy: f.oy };
     const e = c.estrelas[sel];
     if (celular) return { x: c.cx + e.x, y: c.cy + e.y, s: f.s * 0.85, ox: vw / 2, oy: vh * 0.12 };
-    return { x: c.cx + e.x, y: c.cy + e.y, s: f.s * 1.25, ox: (vw - larguraMemoria()) / 2, oy: f.oy };
+    return { x: c.cx + e.x, y: c.cy + e.y, s: f.s * 1.2, ox: (vw - larguraMemoria()) / 2, oy: f.oy };
   }
 
   function moverCamera({ imediato = false, dur = 1100, dolly = 0 } = {}) {
@@ -281,37 +337,29 @@
     ctx.fillStyle = gradCeu;
     ctx.fillRect(0, 0, vw, horiz);
 
-    // nebulosa (duas profundidades)
+    // via láctea ao fundo
     const base = cam.x * 0.62;
     ctx.globalCompositeOperation = "lighter";
-    for (const [fator, alfa, deriva] of [[0.05, 0.75, 0.0025], [0.11, 0.55, 0.006]]) {
-      let off = ((base * fator + t * deriva) % NW + NW) % NW;
-      ctx.globalAlpha = alfa;
-      ctx.drawImage(neb, -off, 0, NW, horiz);
-      if (NW - off < vw) ctx.drawImage(neb, NW - off, 0, NW, horiz);
-    }
+    const off = ((base * 0.06 + t * 0.002) % NW + NW) % NW;
+    ctx.globalAlpha = 0.9;
+    ctx.drawImage(neb, -off, 0, NW, horiz);
+    if (NW - off < vw) ctx.drawImage(neb, NW - off, 0, NW, horiz);
 
-    // poeira de estrelas (rastro quando a câmera corre)
-    const offP = base * 0.2;
-    const rastro = clamp(camVx * 0.22, -40, 40);
-    ctx.globalCompositeOperation = "lighter";
+    // estrelinhas do fundo
+    const offP = base * 0.18;
     for (const s of poeira) {
       const x = (((s.x - offP) % larguraPoeira) + larguraPoeira) % larguraPoeira - (larguraPoeira - vw) / 2;
-      if (x < -50 || x > vw + 50) continue;
-      const brilhoT = quieto ? 1 : 0.6 + 0.4 * Math.sin(t * 0.001 * s.f + s.p);
-      ctx.globalAlpha = s.a * brilhoT;
-      ctx.fillStyle = s.az ? "#bfe3ff" : "#f2f6ff";
-      if (Math.abs(rastro) > 1.5) {
-        ctx.fillRect(Math.min(x, x + rastro * s.r), s.y - s.r / 2, Math.abs(rastro * s.r) + s.r, s.r);
-      } else {
-        ctx.fillRect(x - s.r, s.y - s.r, s.r * 2, s.r * 2);
-      }
+      if (x < -4 || x > vw + 4) continue;
+      ctx.globalAlpha = s.a * (quieto ? 1 : 0.55 + 0.45 * Math.sin(t * 0.001 * s.f + s.p));
+      ctx.fillStyle = s.quente ? "#fff0dc" : "#eef2ff";
+      ctx.fillRect(x - s.r, s.y - s.r, s.r * 2, s.r * 2);
     }
 
+    // névoas primeiro, estrelas por cima de todas
+    for (const c of consts) atualizarConstelacao(c, t, dt);
+    for (const c of consts) desenharNevoa(c, t);
     const reflexos = [];
-    for (const c of consts) desenharConstelacao(c, t, dt, reflexos);
-
-    // efeitos (anéis e faíscas)
+    for (const c of consts) desenharConstelacao(c, t, reflexos);
     desenharEfeitos(t);
 
     // mar
@@ -320,75 +368,93 @@
     ctx.fillStyle = gradMar;
     ctx.fillRect(0, horiz, vw, vh - horiz);
     ctx.globalCompositeOperation = "lighter";
-    const hg = ctx.createLinearGradient(0, horiz - 60, 0, horiz + 3);
-    hg.addColorStop(0, "rgba(110,170,255,0)");
-    hg.addColorStop(1, "rgba(130,190,255,.10)");
-    ctx.globalAlpha = 1;
+    const hg = ctx.createLinearGradient(0, horiz - 90, 0, horiz + 2);
+    hg.addColorStop(0, "rgba(150,160,200,0)");
+    hg.addColorStop(1, "rgba(160,170,210,.10)");
     ctx.fillStyle = hg;
-    ctx.fillRect(0, horiz - 60, vw, 63);
-    ctx.fillStyle = "rgba(170,215,255,.22)";
+    ctx.fillRect(0, horiz - 90, vw, 92);
+    ctx.globalAlpha = 0.35;
+    ctx.fillStyle = "rgba(200,210,235,.5)";
     ctx.fillRect(0, horiz, vw, 1);
 
-    // reflexo das estrelas na água
     for (const r of reflexos) {
       const ry = horiz + (horiz - r.y) * 0.2 + 6;
       if (ry > vh - 4) continue;
       const wob = quieto ? 0 : Math.sin(t * 0.0017 + r.y * 0.05) * 4;
-      ctx.globalAlpha = r.a * 0.3;
-      const w = r.tam * 1.6, h = r.tam * 0.28;
+      ctx.globalAlpha = r.a * 0.32;
+      const w = r.tam * 1.7, h = r.tam * 0.3;
       ctx.drawImage(brilho, r.x + wob - w / 2, ry - h / 2, w, h);
     }
-    // brilhos da água
-    ctx.fillStyle = "#cfe9ff";
+    ctx.fillStyle = "#e8ecf6";
     for (let k = 0; k < 26; k++) {
       const y = horiz + 6 + k * k * 0.42;
       if (y > vh) break;
       const x = ((k * 197.3 + t * 0.012 * (1 + (k % 3))) % (vw + 200)) - 100;
-      ctx.globalAlpha = 0.05 + 0.04 * Math.sin(t * 0.002 + k);
+      ctx.globalAlpha = 0.04 + 0.03 * Math.sin(t * 0.002 + k);
       ctx.fillRect(x, y, 30 + (k % 4) * 18, 1);
     }
     ctx.globalAlpha = 1;
     ctx.globalCompositeOperation = "source-over";
   }
 
-  function desenharConstelacao(c, t, dt, reflexos) {
+  function atualizarConstelacao(c, t, dt) {
     const ehAtual = c.i === atual;
     const dentro = modo === "foco" || modo === "memoria";
-    const k = 1 - Math.exp(-dt / 450);
-    c.figA += ((ehAtual ? (dentro ? 1 : modo === "ceu" ? 0.55 : 0.3) : 0) - c.figA) * k;
+    const k = 1 - Math.exp(-dt / 500);
+    c.figA += ((ehAtual ? (dentro ? 1 : modo === "ceu" ? 0.5 : 0.25) : 0) - c.figA) * k;
     c.foco += ((ehAtual && dentro ? 1 : 0) - c.foco) * k;
-    c.dim += ((ehAtual ? 1 : modo === "abertura" ? 0.75 : modo === "ceu" ? 0.42 : 0.12) - c.dim) * k;
+    c.dim += ((ehAtual ? 1 : modo === "abertura" ? 0.8 : modo === "ceu" ? 0.5 : 0.18) - c.dim) * k;
     if (c.revelaT0 >= 0) {
-      c.revela = quieto ? 1 : clamp((t - c.revelaT0) / 1500, 0, 1);
+      c.revela = quieto ? 1 : clamp((t - c.revelaT0) / 1600, 0, 1);
       if (c.revela >= 1) c.revelaT0 = -1;
     }
+    c.visivel = Math.abs(telaX(c.cx) - vw / 2) < vw / 2 + 520 * cam.s;
+  }
 
-    const sx = telaX(c.cx), sy = telaY(c.cy);
-    const alcance = 360 * cam.s;
-    if (sx < -alcance - 60 || sx > vw + alcance + 60) return;
+  function desenharNevoa(c, t) {
+    if (!c.visivel) return;
+    if (!c.nuvem) construirNuvem(c);
+    const n = c.nuvem;
+    const resp = quieto ? 1 : 0.92 + 0.08 * Math.sin(t * 0.0006 + c.i);
+    ctx.globalCompositeOperation = "lighter";
+    ctx.globalAlpha = (0.45 + 0.55 * c.dim) * resp * (c.i === atual ? 1 : 0.7);
+    ctx.drawImage(n.tela, telaX(c.cx + n.x0), telaY(c.cy + n.y0), n.w * cam.s, n.h * cam.s);
 
-    // figura-fantasma
     if (c.fig && c.figA > 0.01) {
-      const wob = quieto ? 0 : 1;
       ctx.save();
-      ctx.setTransform(dpr * cam.s, 0, 0, dpr * cam.s, dpr * (sx + Math.sin(t / 2300) * 2 * wob), dpr * (sy + Math.cos(t / 2900) * 2 * wob));
-      ctx.globalCompositeOperation = "lighter";
+      ctx.setTransform(dpr * cam.s, 0, 0, dpr * cam.s, dpr * telaX(c.cx), dpr * telaY(c.cy));
       ctx.lineJoin = "round"; ctx.lineCap = "round";
-      const a = c.figA * c.dim;
-      ctx.globalAlpha = 1;
-      ctx.fillStyle = `rgba(70,120,220,${0.03 * a})`;
-      ctx.fill(c.fig, "evenodd");
-      ctx.strokeStyle = `rgba(100,160,255,${0.06 * a})`; ctx.lineWidth = 12 / cam.s; ctx.stroke(c.fig);
-      ctx.strokeStyle = `rgba(140,195,255,${0.1 * a})`; ctx.lineWidth = 4 / cam.s; ctx.stroke(c.fig);
-      ctx.strokeStyle = `rgba(205,232,255,${0.2 * a})`; ctx.lineWidth = 1.1 / cam.s; ctx.stroke(c.fig);
+      ctx.strokeStyle = `rgba(${c.cores[2] || c.cores[0]},1)`;
+      ctx.globalAlpha = 0.035 * c.figA;
+      ctx.lineWidth = 4 / cam.s; ctx.stroke(c.fig);
+      ctx.strokeStyle = "rgba(255,248,240,1)";
+      ctx.globalAlpha = 0.15 * c.figA;
+      ctx.lineWidth = 1 / cam.s; ctx.stroke(c.fig);
+      if (c.rotulos.length && c.foco > 0.05) {
+        ctx.globalCompositeOperation = "source-over";
+        ctx.globalAlpha = 0.5 * c.foco;
+        ctx.fillStyle = "#f3ecf2";
+        ctx.font = `italic 300 ${(celular ? 11 : 13) / cam.s}px Spectral, Georgia, serif`;
+        ctx.textBaseline = "middle";
+        for (const r of c.rotulos) {
+          ctx.textAlign = r.a || "center";
+          ctx.fillText(r.t, r.x, r.y);
+        }
+      }
       ctx.restore();
     }
+  }
 
+  function desenharConstelacao(c, t, reflexos) {
+    if (!c.visivel) return;
+    const ehAtual = c.i === atual;
+    const dentro = modo === "foco" || modo === "memoria";
+    const sx = telaX(c.cx), sy = telaY(c.cy);
     const n = c.estrelas.length;
     const pos = c.estrelas.map((e) => ({ x: sx + e.x * cam.s, y: sy + e.y * cam.s }));
     const acesoEm = (kk) => clamp((c.revela - kk / (n + 1)) * 5, 0, 1);
 
-    // linhas
+    // linhas finas
     ctx.globalCompositeOperation = "lighter";
     ctx.lineCap = "round";
     const nL = c.lig.length;
@@ -396,134 +462,95 @@
       const A = c.estrelas[a], B = c.estrelas[b];
       const pa = pos[a], pb = pos[b];
       const dx = pb.x - pa.x, dy = pb.y - pa.y, d = Math.hypot(dx, dy) || 1;
-      const gap = 9;
+      const gap = 7;
       if (d < gap * 2.5) return;
       const x1 = pa.x + (dx / d) * gap, y1 = pa.y + (dy / d) * gap;
       const x2 = pb.x - (dx / d) * gap, y2 = pb.y - (dy / d) * gap;
-      const vivas = A.acesa && B.acesa;
-      if (!vivas) {
-        ctx.setLineDash([3, 7]);
-        ctx.globalAlpha = (0.32 + 0.18 * c.foco) * c.dim;
-        ctx.strokeStyle = "rgba(170,205,240,.9)";
-        ctx.lineWidth = 1;
+      ctx.strokeStyle = "#f4f1ff";
+      ctx.lineWidth = 1;
+      if (!(A.acesa && B.acesa)) {
+        ctx.setLineDash([1, 6]);
+        ctx.globalAlpha = (0.28 + 0.2 * c.foco) * c.dim;
         ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
         ctx.setLineDash([]);
         return;
       }
-      ctx.globalAlpha = 0.3 * c.dim;
-      ctx.strokeStyle = "rgba(160,210,255,.9)";
-      ctx.lineWidth = 1;
+      ctx.globalAlpha = 0.22 * c.dim;
       ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
       if (c.foco > 0.02) {
         const p = clamp((c.revela * (nL + 1.5) - li) / 1.5, 0, 1);
         if (p <= 0) return;
-        const xe = x1 + (x2 - x1) * p, ye = y1 + (y2 - y1) * p;
-        const pulso = quieto ? 1 : 0.85 + 0.15 * Math.sin(t * 0.0021 + li);
-        for (const [lw, al, cor] of [[8, 0.07, "110,175,255"], [3, 0.3, "160,210,255"], [1.1, 0.85, "235,247,255"]]) {
-          ctx.globalAlpha = al * c.foco * c.dim * pulso;
-          ctx.strokeStyle = `rgb(${cor})`;
-          ctx.lineWidth = lw;
-          ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(xe, ye); ctx.stroke();
-        }
+        ctx.globalAlpha = 0.38 * c.foco * c.dim;
+        ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x1 + (x2 - x1) * p, y1 + (y2 - y1) * p); ctx.stroke();
       }
     });
 
-    // estrelas
-    const escalaTam = clamp(0.75 + cam.s * 0.35, 0.8, 1.35) * (celular ? 0.9 : 1);
+    // estrelinhas
+    const escalaTam = clamp(0.8 + cam.s * 0.3, 0.85, 1.3) * (celular ? 0.92 : 1);
     c.estrelas.forEach((e, kk) => {
       const p = pos[kk];
-      const ign = c.foco > 0.02 ? 0.4 + 0.6 * acesoEm(kk) : 1;
+      const ign = c.foco > 0.02 ? 0.45 + 0.55 * acesoEm(kk) : 1;
       if (c.foco > 0.02 && c.revelaT0 >= 0 && !e.acendeu && acesoEm(kk) >= 1) {
         e.acendeu = true;
-        if (e.acesa) efeitos.push({ c, e, t0: t, tipo: "faisca" });
+        if (e.acesa) efeitos.push({ c, e, t0: t, tipo: "acende" });
       }
       const escolhida = ehAtual && dentro && kk === sel;
-      const tw2 = quieto ? 1 : 0.82 + 0.18 * Math.sin(t * 0.0021 * e.freq + e.fase);
-      const R = (e.grande ? 1.3 : 1) * escalaTam * ign;
+      const pisca = quieto ? 1 : 0.8 + 0.2 * Math.sin(t * 0.0019 * e.freq + e.fase);
+      const R = (e.grande ? 1.25 : 1) * escalaTam * ign;
       ctx.globalCompositeOperation = "lighter";
+      if (escolhida) {
+        const resp = quieto ? 1 : 0.85 + 0.15 * Math.sin(t * 0.0025);
+        const g = 110 * R * resp;
+        ctx.globalAlpha = 0.45;
+        ctx.drawImage(brilho, p.x - g / 2, p.y - g / 2, g, g);
+      }
       if (e.acesa) {
-        const g = 54 * R * tw2 * (escolhida ? 1.45 : 1);
+        const g = 30 * R * pisca;
         ctx.globalAlpha = 0.95 * c.dim;
         ctx.drawImage(brilho, p.x - g / 2, p.y - g / 2, g, g);
-        const r = 64 * R * tw2 * (escolhida ? 1.55 : 1);
-        ctx.globalAlpha = 0.85 * c.dim;
-        ctx.drawImage(raios, p.x - r / 2, p.y - r / 2, r, r);
+        ctx.globalAlpha = c.dim;
+        ctx.fillStyle = "#fffdf7";
+        ctx.beginPath(); ctx.arc(p.x, p.y, 1.5 * R, 0, Math.PI * 2); ctx.fill();
         reflexos.push({ x: p.x, y: p.y, a: c.dim, tam: g });
       } else {
-        const g = 26 * R * (escolhida ? 1.5 : 1);
-        ctx.globalAlpha = 0.5 * c.dim;
+        const g = 16 * R;
+        ctx.globalAlpha = 0.45 * c.dim;
         ctx.drawImage(brilho, p.x - g / 2, p.y - g / 2, g, g);
-        ctx.globalCompositeOperation = "source-over";
-        ctx.globalAlpha = 0.55 * c.dim;
-        ctx.strokeStyle = "#cfe0f2";
-        ctx.setLineDash([2, 3]);
-        ctx.lineWidth = 1;
-        ctx.beginPath(); ctx.arc(p.x, p.y, 6.5 * R, 0, Math.PI * 2); ctx.stroke();
-        ctx.setLineDash([]);
-        reflexos.push({ x: p.x, y: p.y, a: c.dim * 0.4, tam: g });
+        ctx.globalAlpha = 0.6 * c.dim;
+        ctx.fillStyle = "#c9d0e2";
+        ctx.beginPath(); ctx.arc(p.x, p.y, 1.05 * R, 0, Math.PI * 2); ctx.fill();
+        reflexos.push({ x: p.x, y: p.y, a: c.dim * 0.35, tam: g });
       }
-      if (escolhida) desenharMira(p.x, p.y, R, t);
+      if (escolhida) {
+        const resp = quieto ? 0 : Math.sin(t * 0.0025);
+        ctx.globalCompositeOperation = "source-over";
+        ctx.globalAlpha = 0.28 + 0.1 * resp;
+        ctx.strokeStyle = "#f6efe6";
+        ctx.lineWidth = 0.8;
+        ctx.beginPath(); ctx.arc(p.x, p.y, 13 * R + resp * 1.5, 0, Math.PI * 2); ctx.stroke();
+      }
       if (ehAtual) { e.sx = p.x; e.sy = p.y; }
     });
     ctx.globalCompositeOperation = "source-over";
     ctx.globalAlpha = 1;
   }
 
-  function desenharMira(x, y, R, t) {
-    const rot = quieto ? 0 : t * 0.0009;
-    const pul = quieto ? 0 : Math.sin(t * 0.003) * 1.5;
-    ctx.globalCompositeOperation = "lighter";
-    ctx.strokeStyle = "#7fe3ee";
-    ctx.lineWidth = 1.3;
-    const r1 = 17 * R + pul;
-    ctx.globalAlpha = 0.85;
-    for (let q = 0; q < 3; q++) {
-      const a0 = rot + (q * Math.PI * 2) / 3;
-      ctx.beginPath(); ctx.arc(x, y, r1, a0, a0 + 1.25); ctx.stroke();
-    }
-    ctx.globalAlpha = 0.3;
-    ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.arc(x, y, r1 + 7, -rot * 0.6, -rot * 0.6 + Math.PI * 2); ctx.stroke();
-    ctx.globalAlpha = 0.7;
-    for (let q = 0; q < 4; q++) {
-      const a = -rot * 0.6 + (q * Math.PI) / 2;
-      ctx.beginPath();
-      ctx.moveTo(x + Math.cos(a) * (r1 + 4), y + Math.sin(a) * (r1 + 4));
-      ctx.lineTo(x + Math.cos(a) * (r1 + 10), y + Math.sin(a) * (r1 + 10));
-      ctx.stroke();
-    }
-  }
-
   function desenharEfeitos(t) {
     ctx.globalCompositeOperation = "lighter";
     for (let n = efeitos.length - 1; n >= 0; n--) {
       const f = efeitos[n];
-      const dur = f.tipo === "anel" ? 750 : 900;
-      const p = (t - f.t0) / dur;
+      const p = (t - f.t0) / 1100;
       if (p >= 1) { efeitos.splice(n, 1); continue; }
       if (p < 0) continue;
       const x = telaX(f.c.cx + f.e.x), y = telaY(f.c.cy + f.e.y);
       const q = 1 - Math.pow(1 - p, 3);
-      if (f.tipo === "anel") {
-        ctx.globalAlpha = 0.75 * (1 - p);
-        ctx.strokeStyle = "#bff2f8";
-        ctx.lineWidth = 1.5;
-        ctx.beginPath(); ctx.arc(x, y, 8 + q * 46, 0, Math.PI * 2); ctx.stroke();
-        ctx.globalAlpha = 0.5 * (1 - p);
-        const g = 90 * (1 - p * 0.5);
-        ctx.drawImage(brilho, x - g / 2, y - g / 2, g, g);
-      } else {
-        const g = 120 * (1 - p) + 20;
-        ctx.globalAlpha = 0.6 * (1 - p);
-        ctx.drawImage(brilho, x - g / 2, y - g / 2, g, g);
-        ctx.fillStyle = "#e6f6ff";
-        for (let k = 0; k < 8; k++) {
-          const a = (k / 8) * Math.PI * 2 + f.e.fase;
-          const d = 6 + q * 34;
-          ctx.globalAlpha = 0.8 * (1 - p);
-          ctx.fillRect(x + Math.cos(a) * d - 1, y + Math.sin(a) * d - 1, 2, 2);
-        }
-      }
+      const g = (f.tipo === "acende" ? 90 : 70) * (1 - p * 0.6);
+      ctx.globalAlpha = (f.tipo === "acende" ? 0.55 : 0.4) * (1 - p);
+      ctx.drawImage(brilho, x - g / 2, y - g / 2, g, g);
+      ctx.globalAlpha = 0.3 * (1 - p);
+      ctx.strokeStyle = "#fff6ea";
+      ctx.lineWidth = 0.8;
+      ctx.beginPath(); ctx.arc(x, y, 6 + q * 30, 0, Math.PI * 2); ctx.stroke();
     }
     ctx.globalAlpha = 1;
   }
@@ -531,7 +558,7 @@
   /* ---------------- barquinhos ---------------- */
   const barcos = [
     { cor: "#7fe3ee", lado: -1, atraso: 900, fase: 0, dir: 1 },
-    { cor: "#c7cdd8", lado: 1, atraso: 1250, fase: 1.9, dir: 1 }
+    { cor: "#d4d8e2", lado: 1, atraso: 1250, fase: 1.9, dir: 1 }
   ];
   const ESCALA_MAR = 0.6;
 
@@ -546,12 +573,12 @@
     defs.innerHTML = `<radialGradient id="lanterna"><stop offset="0" stop-color="#f0dba8" stop-opacity=".75"/><stop offset="1" stop-color="#f0dba8" stop-opacity="0"/></radialGradient>`;
     for (const b of barcos) {
       b.g = el("g", {}, barcosSvg);
-      b.esteira = el("path", { d: "", stroke: "#a9d8ff", "stroke-opacity": ".3", "stroke-width": "1", fill: "none" }, b.g);
+      b.esteira = el("path", { d: "", stroke: "#e8ecf6", "stroke-opacity": ".25", "stroke-width": "1", fill: "none" }, b.g);
       b.balanco = el("g", {}, b.g);
       const desenho = `
-        <path d="M-27,-2 Q0,1 27,-2 L18,8 Q0,10 -19,8 Z" fill="#081127" stroke="#c7d5e6" stroke-opacity=".75" stroke-width="1"/>
-        <line x1="0" y1="-2" x2="0" y2="-46" stroke="#c7d5e6" stroke-opacity=".85" stroke-width="1"/>
-        <path d="M2,-44 Q17,-24 24,-6 L2,-6 Z" fill="${b.cor}" fill-opacity=".9"/>
+        <path d="M-27,-2 Q0,1 27,-2 L18,8 Q0,10 -19,8 Z" fill="#0b1020" stroke="#d6dbe6" stroke-opacity=".7" stroke-width="1"/>
+        <line x1="0" y1="-2" x2="0" y2="-46" stroke="#d6dbe6" stroke-opacity=".8" stroke-width="1"/>
+        <path d="M2,-44 Q17,-24 24,-6 L2,-6 Z" fill="${b.cor}" fill-opacity=".88"/>
         <path d="M-2,-37 Q-12,-20 -17,-6 L-2,-6 Z" fill="${b.cor}" fill-opacity=".5"/>
         <path d="M0,-46 L9,-43 L0,-40" fill="${b.cor}" fill-opacity=".8"/>
         <circle cx="-21" cy="-7" r="10" fill="url(#lanterna)"/>
@@ -614,8 +641,9 @@
   function dataBonita(d) {
     if (!d) return "";
     const [y, m, dd] = String(d).split("-").map(Number);
-    if (!y || !m || !dd) return String(d);
-    return `${dd} ${MESES[m - 1]} ${y}`;
+    if (y && m && dd) return `${dd} ${MESES[m - 1]} ${y}`;
+    if (y && m) return `${MESES[m - 1]} ${y}`;
+    return String(d);
   }
 
   function metaDaEstrela(e, meta) {
@@ -632,6 +660,8 @@
   }
 
   const primeiroTexto = (e) => (Array.isArray(e.texto) ? e.texto[0] : e.texto) || "";
+  const primeiraDoCeu = () => atual === 0 && sel === 0;
+  const ultimaDoCeu = () => atual === consts.length - 1 && sel === consts[atual].estrelas.length - 1;
 
   function atualizarHud() {
     const c = consts[atual];
@@ -653,10 +683,10 @@
       titulo.textContent = e.titulo;
       texto.textContent = primeiroTexto(e);
       acao.textContent = "abrir memória";
-      ant.disabled = sel === 0;
-      prox.disabled = sel === c.estrelas.length - 1;
-      ant.setAttribute("aria-label", "Estrela anterior");
-      prox.setAttribute("aria-label", "Próxima estrela");
+      ant.disabled = primeiraDoCeu();
+      prox.disabled = ultimaDoCeu();
+      ant.setAttribute("aria-label", "Memória anterior");
+      prox.setAttribute("aria-label", "Próxima memória");
     }
     miolo.classList.remove("surge");
     void miolo.offsetWidth;
@@ -667,9 +697,9 @@
   function atualizarDicas() {
     const d = $("#dicas");
     const kb = (s) => `<kbd>${s}</kbd>`;
-    if (modo === "ceu") d.innerHTML = `${kb("←")}${kb("→")} ou ${kb("A")}${kb("D")} constelações<br>${kb("↑")} ${kb("W")} ${kb("Enter")} entrar`;
-    else if (modo === "foco") d.innerHTML = `${kb("W")}${kb("A")}${kb("S")}${kb("D")} ou setas: estrelas<br>${kb("Enter")} abrir  ·  ${kb("Esc")} voltar`;
-    else if (modo === "memoria") d.innerHTML = `${kb("A")}${kb("D")} ou ${kb("←")}${kb("→")} outra estrela<br>${kb("Esc")} fechar`;
+    if (modo === "ceu") d.innerHTML = `${kb("A")}${kb("D")} ou ${kb("←")}${kb("→")} constelações<br>${kb("W")} ${kb("↑")} ${kb("Enter")} entrar`;
+    else if (modo === "foco") d.innerHTML = `${kb("A")}${kb("D")} ou ${kb("←")}${kb("→")} anterior / próxima<br>${kb("W")} ${kb("↑")} abrir  ·  ${kb("S")} ${kb("↓")} céu inteiro`;
+    else if (modo === "memoria") d.innerHTML = `${kb("A")}${kb("D")} ou ${kb("←")}${kb("→")} anterior / próxima<br>${kb("S")} ${kb("↓")} ${kb("Esc")} fechar`;
     else d.innerHTML = "";
   }
 
@@ -691,7 +721,13 @@
   function tremer() {
     if (quieto || tw) return;
     const de = { ...cam };
-    tw = { de, para: { ...de, x: de.x + 18 / cam.s }, t0: agora(), dur: 260, volta: true };
+    tw = { de, para: { ...de, x: de.x + 16 / cam.s }, t0: agora(), dur: 260, volta: true };
+  }
+
+  function revelar(c, atraso = 250) {
+    c.revela = 0;
+    c.revelaT0 = agora() + atraso;
+    c.estrelas.forEach((e) => { e.acendeu = false; });
   }
 
   function girar(d) {
@@ -706,13 +742,28 @@
     marcarEndereco();
   }
 
+  // avançar / retroceder passando de uma constelação pra outra
+  function pularConstelacao(d) {
+    const i = atual + d;
+    if (i < 0 || i >= consts.length) { tremer(); return; }
+    consts[atual].ultSel = sel;
+    atual = i;
+    const c = consts[i];
+    sel = d > 0 ? 0 : c.estrelas.length - 1;
+    c.ultSel = sel;
+    revelar(c, 500);
+    atualizarPlaca();
+    if (modo === "memoria") preencherMemoria();
+    atualizarHud();
+    moverCamera({ dur: 1500, dolly: 0.25 });
+    marcarEndereco();
+  }
+
   function focar() {
     const c = consts[atual];
     setModo("foco");
     sel = clamp(c.ultSel, 0, c.estrelas.length - 1);
-    c.revela = 0;
-    c.revelaT0 = agora() + 250;
-    c.estrelas.forEach((e) => { e.acendeu = false; });
+    revelar(c);
     moverCamera({ dur: 1100 });
     atualizarHud();
     marcarEndereco();
@@ -739,25 +790,12 @@
     marcarEndereco();
   }
 
-  // anda pra estrela mais próxima na direção pedida
-  function mover(dx, dy) {
-    const c = consts[atual];
-    const o = c.estrelas[sel];
-    let melhor = -1, nota = Infinity;
-    c.estrelas.forEach((e, k) => {
-      if (k === sel) return;
-      const vx = e.x - o.x, vy = e.y - o.y, d = Math.hypot(vx, vy) || 1;
-      const cos = (vx * dx + vy * dy) / d;
-      if (cos < 0.3) return;
-      const n = d * (1.7 - cos);
-      if (n < nota) { nota = n; melhor = k; }
-    });
-    if (melhor >= 0) selecionar(melhor);
-    else if (dy > 0) desfocar();
-    else tremer();
+  // anterior / próxima na ordem da lista (atravessa constelações)
+  function passo(d) {
+    const k = sel + d;
+    if (k < 0 || k >= consts[atual].estrelas.length) pularConstelacao(d);
+    else selecionar(k);
   }
-
-  function passo(d) { selecionar(sel + d); }
 
   /* ---------------- memória ---------------- */
   const memoria = $("#memoria");
@@ -808,7 +846,8 @@
       links.appendChild(li);
     }
 
-    const ant = c.estrelas[sel - 1], prox = c.estrelas[sel + 1];
+    const ant = c.estrelas[sel - 1] || (consts[atual - 1] && consts[atual - 1].estrelas.at(-1));
+    const prox = c.estrelas[sel + 1] || (consts[atual + 1] && consts[atual + 1].estrelas[0]);
     const bA = $("#mem-ant"), bP = $("#mem-prox");
     bA.hidden = !ant; bP.hidden = !prox;
     bA.textContent = ant ? `‹ ${ant.titulo}` : "";
@@ -825,9 +864,9 @@
       void memoria.offsetWidth;
     }
     memoria.classList.remove("fechada");
-    efeitos.push({ c: consts[atual], e: consts[atual].estrelas[sel], t0: agora(), tipo: "faisca" });
+    efeitos.push({ c: consts[atual], e: consts[atual].estrelas[sel], t0: agora(), tipo: "acende" });
     moverCamera({ dur: 1000 });
-    atualizarDicas();
+    atualizarHud();
     marcarEndereco();
     $("#mem-fechar").focus({ preventScroll: true });
   }
@@ -856,11 +895,8 @@
     if (modo !== "abertura") return;
     setModo("foco");
     atual = 0;
-    const c = consts[0];
     sel = 0;
-    c.revela = 0;
-    c.revelaT0 = agora() + 900;
-    c.estrelas.forEach((e) => { e.acendeu = false; });
+    revelar(consts[0], 900);
     atualizarPlaca();
     atualizarHud();
     moverCamera({ dur: 2400 });
@@ -882,8 +918,8 @@
     const confirma = tecla === "Enter" || tecla === " " || tecla === "e";
     const volta = tecla === "Escape" || tecla === "Backspace" || tecla === "q";
     const ativo = document.activeElement;
-    const emControle = ativo && (ativo.tagName === "BUTTON" || ativo.tagName === "A") && ativo.id !== "zarpar";
-    if (confirma && emControle) return; // deixa o botão focado agir
+    const emControle = ativo && (ativo.tagName === "BUTTON" || ativo.tagName === "A") && ativo.id !== "zarpar" && ativo.id !== "mem-fechar";
+    if (confirma && emControle) return;
 
     const usar = () => ev.preventDefault();
     if (modo === "abertura") {
@@ -892,12 +928,12 @@
       if (dir && dir[0]) { usar(); girar(dir[0]); }
       else if ((dir && dir[1] < 0) || confirma) { usar(); focar(); }
     } else if (modo === "foco") {
-      if (dir) { usar(); mover(dir[0], dir[1]); }
-      else if (confirma) { usar(); abrirMemoria(); }
-      else if (volta) { usar(); desfocar(); }
+      if (dir && dir[0]) { usar(); passo(dir[0]); }
+      else if ((dir && dir[1] < 0) || confirma) { usar(); abrirMemoria(); }
+      else if ((dir && dir[1] > 0) || volta) { usar(); desfocar(); }
     } else if (modo === "memoria") {
       if (dir && dir[0]) { usar(); passo(dir[0]); }
-      else if (volta) { usar(); fecharMemoria(); }
+      else if ((dir && dir[1] > 0) || volta || (confirma && ativo?.id === "mem-fechar")) { usar(); fecharMemoria(); }
     }
   });
 
@@ -977,7 +1013,7 @@
       const d = Math.sign(rodaAcum);
       if (modo === "ceu") girar(d); else passo(d);
       rodaAcum = 0;
-      rodaPausa = t + (modo === "ceu" ? 800 : 250);
+      rodaPausa = t + (modo === "ceu" ? 800 : 300);
     }
   }, { passive: false });
 
@@ -999,10 +1035,6 @@
     const [cid, eid] = decodeURIComponent(location.hash.slice(1)).split("/");
     const i = consts.findIndex((c) => c.id === cid);
     if (i < 0 || (i === atual && (!eid || consts[i].estrelas[sel]?.id === eid))) return;
-    irPara(i, eid);
-  });
-
-  function irPara(i, eid) {
     atual = i;
     const c = consts[i];
     const k = c.estrelas.findIndex((e) => e.id === eid);
@@ -1010,14 +1042,13 @@
     if (k >= 0) {
       sel = k; c.ultSel = k;
       setModo("foco");
-      c.revela = 1; c.revelaT0 = -1;
       abrirMemoria();
     } else {
       setModo("ceu");
       atualizarHud();
       moverCamera({ dur: 1200, dolly: 0.15 });
     }
-  }
+  });
 
   /* ---------------- laço ---------------- */
   let tAnt = agora();
@@ -1031,9 +1062,6 @@
       if (tw.dolly) cam.s *= 1 - tw.dolly * Math.sin(Math.PI * p);
       if (p >= 1) { if (tw.volta) Object.assign(cam, tw.de); tw = null; }
     }
-    const vx = ((cam.x - camXAnt) * cam.s) / Math.max(dt, 1) * 16;
-    camXAnt = cam.x;
-    camVx += (vx - camVx) * 0.3;
     desenhar(t, dt);
     moverBarcos(t, dt);
     requestAnimationFrame(quadro);
@@ -1051,14 +1079,10 @@
     ab.hidden = true;
     atual = inicial;
     setModo("ceu");
+    const k = consts[inicial].estrelas.findIndex((e) => e.id === eid);
+    if (k >= 0) { sel = k; consts[inicial].ultSel = k; setModo("foco"); }
     atualizarPlaca();
     atualizarHud();
-    const k = consts[inicial].estrelas.findIndex((e) => e.id === eid);
-    if (k >= 0) {
-      sel = k; consts[inicial].ultSel = k;
-      setModo("foco");
-      atualizarHud();
-    }
     moverCamera({ imediato: true });
   } else {
     setModo("abertura");
@@ -1067,7 +1091,6 @@
     moverCamera({ imediato: true });
     $("#zarpar").focus({ preventScroll: true });
   }
-  camXAnt = cam.x;
   barcos.forEach((b, n) => {
     b.x = inicial >= 0 ? centroAtual() + (b.lado * 34) / ESCALA_MAR : centroAtual() - (vw * 0.75 + n * 70) / ESCALA_MAR;
   });
