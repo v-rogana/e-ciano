@@ -24,7 +24,7 @@ python -m http.server 8000
 e abra http://localhost:8000.
 
 Depois de publicar uma mudança, aumente o número `?v=` nas três linhas do `index.html`
-(`estilo.css?v=5` → `?v=6`, e o mesmo nos dois scripts). Sem isso o navegador pode
+(`estilo.css?v=6` → `?v=7`, e o mesmo nos dois scripts). Sem isso o navegador pode
 continuar mostrando a versão antiga por um tempo.
 
 Cada estrela tem endereço próprio: `.../#noites-de-slides/terror` abre direto nela.

@@ -35,7 +35,6 @@ window.CEU = {
   constelacoes: [
     {
       id: "estrela-guia",
-      bloqueada: true,
       nome: "Estrela-guia",
       sub: "por onde tudo começa",
       altura: -20,
@@ -74,8 +73,7 @@ window.CEU = {
           texto: [
             "Depois de uma festa, fomos pro El Matador: eu, você e Pilla.",
             "Você me contou da fanfic de South Park, e aquilo não saiu mais da minha cabeça. Eu te achei muito divertida naquela noite."
-          ],
-          fotos: [{ src: "fotos/el-matador.jpg" }]
+          ]
         },
         {
           id: "ei-amgg", x: -192, y: -155, acesa: true,
