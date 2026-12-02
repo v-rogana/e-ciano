@@ -44,7 +44,7 @@ window.CEU = {
           texto: [
             "Eu penso no amor como dois barquinhos num céu escuro. As estrelas são os pontos que brilham e fazem a gente ir atrás delas. E, de tanto ir atrás, a gente vai desenhando as nossas próprias constelações: as coisas que a gente ama.",
             "O e-ciano é onde eu quero guardar essas constelações. Cada estrela é uma memória. As tracejadas são as que a gente ainda vai acender junto.",
-            "Use as setas (ou arraste pro lado) pra navegar. Toque numa constelação pra chegar perto, e numa estrela pra abrir."
+            "Esse céu não termina aqui. Cada noite nova vira estrela."
           ]
         }
       ],
