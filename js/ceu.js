@@ -31,24 +31,20 @@
          "M122,0 A122,122 0 1 1 -122,0 A122,122 0 1 1 122,0 Z"
     },
     "enemies-to-lovers": {
-      // a teoria da ferradura: as pontas quase se tocam, e ali a gente se beija
+      // a teoria da ferradura: do centro (no alto) as pontas descem e quase se tocam embaixo.
+      // cada estrela é uma posição: as memórias andam da extrema esquerda até a extrema direita
       d: "M-92,220 A270,255 0 1 1 92,220 L72,163 A210,195 0 1 0 -72,163 Z" +
-         // Ciano, na ponta esquerda
-         "M-1,121 A20,20 0 1 1 -41,121 A20,20 0 1 1 -1,121 Z" +
-         "M-36,140 C-62,150 -80,190 -88,262 M-14,140 C-6,165 -8,205 -18,262" +
-         "M-34,104 C-52,96 -60,112 -54,128 M-14,152 C4,160 22,160 34,152" +
-         // Victor, na ponta direita
-         "M45,114 A22,22 0 1 1 1,114 A22,22 0 1 1 45,114 Z" +
-         "M38,134 C64,146 84,188 92,262 M14,136 C6,162 8,204 18,262" +
-         "M12,150 C-6,166 -26,168 -40,160" +
-         // coraçãozinho
-         "M0,78 C-4,70 -16,70 -16,80 C-16,88 -6,94 0,100 C6,94 16,88 16,80 C16,70 4,70 0,78 Z",
+         // marquinhas de régua em cada posição
+         "M-94,226 L-99,239 M-264,56 L-278,60 M-221,-176 L-232,-185 M0,-281 L0,-295" +
+         "M221,-176 L232,-185 M264,56 L278,60 M94,226 L99,239",
       rotulos: [
-        { t: "centro", x: 0, y: -292 },
-        { t: "esquerda", x: -266, y: 122 },
-        { t: "direita", x: 266, y: 122 },
-        { t: "extrema esquerda", x: -110, y: 262, a: "end" },
-        { t: "extrema direita", x: 110, y: 262, a: "start" }
+        { t: "centro", x: 0, y: -200, p: true },
+        { t: "centro-esquerda", x: -128, y: -112 },
+        { t: "centro-direita", x: 128, y: -112 },
+        { t: "esquerda", x: -160, y: 48, p: true },
+        { t: "direita", x: 160, y: 48, p: true },
+        { t: "extrema esquerda", x: -74, y: 246, a: "end" },
+        { t: "extrema direita", x: 74, y: 246, a: "start" }
       ]
     },
     "noites-de-slides": {
@@ -432,11 +428,13 @@
       ctx.lineWidth = 1 / cam.s; ctx.stroke(c.fig);
       if (c.rotulos.length && c.foco > 0.05) {
         ctx.globalCompositeOperation = "source-over";
-        ctx.globalAlpha = 0.5 * c.foco;
         ctx.fillStyle = "#f3ecf2";
-        ctx.font = `italic 300 ${(celular ? 11 : 13) / cam.s}px Spectral, Georgia, serif`;
         ctx.textBaseline = "middle";
         for (const r of c.rotulos) {
+          // os principais (esquerda, centro, direita) maiores e mais claros
+          const tam = r.p ? (celular ? 13 : 16) : (celular ? 10 : 12);
+          ctx.font = `italic ${r.p ? 400 : 300} ${tam / cam.s}px Spectral, Georgia, serif`;
+          ctx.globalAlpha = (r.p ? 0.7 : 0.42) * c.foco;
           ctx.textAlign = r.a || "center";
           ctx.fillText(r.t, r.x, r.y);
         }
