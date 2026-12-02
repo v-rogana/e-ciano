@@ -7,13 +7,15 @@
     sub       — a frase pequena embaixo do nome
     estrelas  — a lista de memórias
     ligacoes  — quais estrelas são ligadas por linha: [["a","b"], ["b","c"]]
+    bloqueada — (opcional) true deixa a constelação trancada ("em breve").
+                Pra destrancar, apague a linha.
 
   Cada ESTRELA tem:
     id        — sem espaço nem acento
     x, y      — posição dentro da constelação (de -300 a 300 na horizontal,
                 de -210 a 210 na vertical; y negativo = mais pra cima)
     titulo    — o nome da memória
-    data      — "2026-08-10", ou só "2025-10" se não lembrar o dia (null se ainda não aconteceu)
+    data      — "2026-08-10", ou "2023-10" / "2023" se não lembrar o dia (null = sem data)
     acesa     — true = já vivemos · false = ainda vamos (fica apagadinha)
     texto     — um parágrafo, ou uma lista de parágrafos ["...", "..."]
     quem      — (opcional) quem apresentou, nas noites de slides
@@ -33,6 +35,7 @@ window.CEU = {
   constelacoes: [
     {
       id: "estrela-guia",
+      bloqueada: true,
       nome: "Estrela-guia",
       sub: "por onde tudo começa",
       altura: -20,
@@ -56,47 +59,50 @@ window.CEU = {
       nome: "Enemies to Lovers",
       sub: "as pontas da ferradura se encontram",
       altura: 20,
-      // as estrelas seguem a ferradura: começam numa ponta, passam pelo centro e terminam na outra
+      // as estrelas seguem a ferradura: da extrema esquerda, passando pelo centro, até a extrema direita
       estrelas: [
         {
           id: "festa-halloween", x: -82, y: 191, acesa: true, grande: true,
           titulo: "A sua festa de Halloween",
-          data: "2025-10",
+          data: "2023",
           texto: "Foi na sua festa de Halloween que eu te conheci."
         },
         {
           id: "el-matador", x: -230, y: 45, acesa: true,
           titulo: "El Matador",
-          data: "2025-10",
+          data: "2023",
           texto: [
-            "Depois fomos pro El Matador: eu, você e Pilla.",
-            "Lá eu contei que gosto do Missão. Foi um baque enorme. Você numa ponta da ferradura, eu na outra.",
-            "Ninguém naquela mesa apostaria no que veio depois."
-          ]
+            "Depois de uma festa, fomos pro El Matador: eu, você e Pilla.",
+            "Você me contou da fanfic de South Park, e aquilo não saiu mais da minha cabeça. Eu te achei muito divertida naquela noite."
+          ],
+          fotos: [{ src: "fotos/el-matador.jpg" }]
         },
         {
           id: "ei-amgg", x: -192, y: -155, acesa: true,
           titulo: "Ei amgg",
           data: "2026-08-10",
-          texto: "Quase meia-noite de uma segunda-feira. Você puxou conversa pedindo desculpa pelo horário e me chamando pra um rolê. Descobrimos que a gente morava do lado. Naquela madrugada mesmo a gente se viu."
+          texto: "Quase meia-noite de uma segunda-feira, você puxou conversa pedindo desculpa pelo horário. Descobrimos que a gente morava do lado, e naquela madrugada mesmo você veio pra minha casa. Foi tudo muito rápido, inesperado e muito bom."
         },
         {
-          id: "projetor", x: 0, y: -245, acesa: true,
-          titulo: "Projetor na parede",
-          data: "2026-08-15",
-          texto: "Filme projetado na parede do quarto e a ideia de desenhar por cima da projeção."
-        },
-        {
-          id: "cafe-da-manha", x: 192, y: -155, acesa: true,
+          id: "cafe-da-manha", x: 0, y: -245, acesa: true,
           titulo: "Bons cafés da manhã",
           data: "2026-08-19",
           texto: "“Eu faço bons cafés da manhã.” Fez mesmo."
         },
         {
+          id: "o-baque", x: 192, y: -155, acesa: true,
+          titulo: "O baque",
+          data: "2026-08-19",
+          texto: [
+            "O dia em que você descobriu que eu tinha opiniões políticas muito diferentes das suas. A gente começou a falar de política e foi um baque. Pra você, quase uma traição.",
+            "Eu tive que me explicar. E explicar. E explicar."
+          ]
+        },
+        {
           id: "seis-horas", x: 230, y: 45, acesa: true,
           titulo: "Seis horas de política",
           data: "2026-08-20",
-          texto: "A primeira conversa que virou madrugada. Cada um de um lado, os dois tentando entender o mundo pelo jeito do outro. O baque do El Matador virou conversa."
+          texto: "No dia seguinte, a conversa virou madrugada. Cada um de um lado, os dois tentando entender o mundo pelo jeito do outro."
         },
         {
           id: "piscina", x: 82, y: 191, acesa: true,
@@ -105,11 +111,61 @@ window.CEU = {
           texto: "Você me levou pro seu clube. Você ama nadar, e eu amei te ver na água."
         }
       ],
-      ligacoes: [["festa-halloween", "el-matador"], ["el-matador", "ei-amgg"], ["ei-amgg", "projetor"], ["projetor", "cafe-da-manha"], ["cafe-da-manha", "seis-horas"], ["seis-horas", "piscina"]]
+      ligacoes: [["festa-halloween", "el-matador"], ["el-matador", "ei-amgg"], ["ei-amgg", "cafe-da-manha"], ["cafe-da-manha", "o-baque"], ["o-baque", "seis-horas"], ["seis-horas", "piscina"]]
+    },
+
+    {
+      id: "pelas-lentes",
+      nome: "Pelas Lentes",
+      sub: "as fotos que a gente tirou (e as que faltam)",
+      altura: 10,
+      estrelas: [
+        {
+          id: "its-us", x: 0, y: 0, acesa: true, grande: true,
+          titulo: "It's us omg",
+          data: null,
+          texto: "As fotos da câmera revelando a gente.",
+          fotos: [{ src: "fotos/its-us.jpg" }]
+        },
+        {
+          id: "karaoke", x: 0, y: -185, acesa: true,
+          titulo: "Karaokê e tábua de frios",
+          data: null,
+          texto: "Salão de festas, joguinhos e karaokê.",
+          fotos: []
+        },
+        {
+          id: "halloween", x: 185, y: -60, acesa: true,
+          titulo: "Halloween",
+          data: null,
+          texto: "Eu de Aladdin.",
+          fotos: [{ src: "fotos/halloween.jpg" }]
+        },
+        {
+          id: "piquenique", x: 115, y: 155, acesa: true,
+          titulo: "Piquenique no Mangabeiras",
+          data: null,
+          fotos: []
+        },
+        {
+          id: "adesivos", x: -115, y: 155, acesa: true,
+          titulo: "Hora dos adesivos",
+          data: null,
+          fotos: [{ src: "fotos/adesivos.jpg" }]
+        },
+        {
+          id: "mais-fotos", x: -185, y: -60, acesa: false,
+          titulo: "Tirar mais fotos",
+          data: null,
+          texto: "“Agnt tem que tirar mais fotos.” Anotado."
+        }
+      ],
+      ligacoes: [["karaoke", "halloween"], ["halloween", "piquenique"], ["piquenique", "adesivos"], ["adesivos", "mais-fotos"], ["mais-fotos", "karaoke"], ["its-us", "karaoke"]]
     },
 
     {
       id: "noites-de-slides",
+      bloqueada: true,
       nome: "Noites de Slides",
       sub: "o mundo do jeito de cada um",
       altura: -30,
@@ -154,57 +210,8 @@ window.CEU = {
     },
 
     {
-      id: "pelas-lentes",
-      nome: "Pelas Lentes",
-      sub: "as fotos que a gente tirou (e as que faltam)",
-      altura: 10,
-      estrelas: [
-        {
-          id: "its-us", x: 0, y: 0, acesa: true, grande: true,
-          titulo: "It's us omg",
-          data: "2026-10-31",
-          texto: "As fotos da câmera revelando a gente.",
-          fotos: []
-        },
-        {
-          id: "karaoke", x: 0, y: -185, acesa: true,
-          titulo: "Karaokê e tábua de frios",
-          data: "2026-10-30",
-          texto: "Salão de festas, joguinhos e karaokê.",
-          fotos: []
-        },
-        {
-          id: "halloween", x: 185, y: -60, acesa: true,
-          titulo: "Halloween",
-          data: "2026-11-06",
-          texto: "Eu de Aladdin.",
-          fotos: []
-        },
-        {
-          id: "piquenique", x: 115, y: 155, acesa: true,
-          titulo: "Piquenique no Mangabeiras",
-          data: "2026-11-15",
-          fotos: []
-        },
-        {
-          id: "flor", x: -115, y: 155, acesa: true,
-          titulo: "Date de fotografar flor",
-          data: "2026-11-17",
-          texto: "Você queria um date de tirar foto de flor comigo. A gente foi.",
-          fotos: []
-        },
-        {
-          id: "mais-fotos", x: -185, y: -60, acesa: false,
-          titulo: "Tirar mais fotos",
-          data: null,
-          texto: "“Agnt tem que tirar mais fotos.” Anotado."
-        }
-      ],
-      ligacoes: [["karaoke", "halloween"], ["halloween", "piquenique"], ["piquenique", "flor"], ["flor", "mais-fotos"], ["mais-fotos", "karaoke"], ["its-us", "karaoke"]]
-    },
-
-    {
       id: "odisseia",
+      bloqueada: true,
       nome: "Odisseia",
       sub: "o que um mostra pro outro",
       altura: -10,
@@ -253,9 +260,10 @@ window.CEU = {
     },
 
     {
-      id: "marciano",
-      nome: "Marciano",
-      sub: "mar + ciano: o nosso dicionário",
+      id: "viciano",
+      bloqueada: true,
+      nome: "Viciano",
+      sub: "o nosso dicionário",
       altura: 30,
       estrelas: [
         {
@@ -295,9 +303,10 @@ window.CEU = {
     },
 
     {
-      id: "ceu-do-teto",
-      nome: "Céu do Teto",
-      sub: "estrelas que a gente ainda vai acender",
+      id: "hestia",
+      bloqueada: true,
+      nome: "Héstia",
+      sub: "a deusa do fogo do lar",
       altura: 0,
       estrelas: [
         {

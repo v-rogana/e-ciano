@@ -37,6 +37,8 @@
          // marquinhas de régua em cada posição
          "M-94,226 L-99,239 M-264,56 L-278,60 M-221,-176 L-232,-185 M0,-281 L0,-295" +
          "M221,-176 L232,-185 M264,56 L278,60 M94,226 L99,239",
+      // onde as pontas se encontram
+      coracao: "M0,180 C-6,168 -24,168 -24,184 C-24,198 -10,206 0,218 C10,206 24,198 24,184 C24,168 6,168 0,180 Z",
       rotulos: [
         { t: "centro", x: 0, y: -200, p: true },
         { t: "centro-esquerda", x: -128, y: -112 },
@@ -65,13 +67,13 @@
          "M-4,-205 Q-192,-92 -188,22 L-4,22 Z" +
          "M-335,212 Q-285,192 -235,212 T-135,212 T-35,212 T65,212 T165,212 T265,212 T335,212"
     },
-    "marciano": {
+    "viciano": {
       d: "M-335,45 C-285,-55 -212,-58 -170,2 S-62,102 -10,42 S100,-58 160,2 S262,82 325,2" +
          "M-335,125 C-285,25 -212,22 -170,82 S-62,182 -10,122 S100,22 160,82 S262,162 325,82" +
          "M255,-170 A44,44 0 1 1 167,-170 A44,44 0 1 1 255,-170 Z" +
          "M135,-150 A80,22 -14 1 0 287,-190 A80,22 -14 1 0 135,-150 Z"
     },
-    "ceu-do-teto": {
+    "hestia": {
       d: "M-295,-8 L0,-255 L295,-8" +
          "M-238,-45 L-238,210 L238,210 L238,-45" +
          "M-48,210 L-48,108 Q0,70 48,108 L48,210" +
@@ -87,8 +89,8 @@
     "noites-de-slides": ["72,172,196", "64,124,206", "120,200,210"],
     "pelas-lentes": ["154,112,214", "112,92,196", "204,154,226"],
     "odisseia": ["52,150,172", "42,112,166", "96,192,194"],
-    "marciano": ["214,112,72", "184,86,64", "84,180,204"],
-    "ceu-do-teto": ["92,192,124", "62,152,112", "156,212,142"]
+    "viciano": ["214,112,72", "184,86,64", "84,180,204"],
+    "hestia": ["92,192,124", "62,152,112", "156,212,142"]
   };
   const CORES_EXTRAS = [["200,150,220", "150,120,210"], ["90,180,200", "70,130,210"], ["220,140,110", "190,100,140"], ["110,200,150", "80,160,140"]];
 
@@ -114,6 +116,8 @@
       bb: { x0, x1, y0, y1 },
       fig: fig ? new Path2D(fig.d) : null,
       rotulos: fig?.rotulos || [],
+      coracao: fig?.coracao ? new Path2D(fig.coracao) : null,
+      bloq: !!c.bloqueada,
       cores: CORES[c.id] || CORES_EXTRAS[i % CORES_EXTRAS.length],
       figA: 0, foco: 0, dim: 1, revela: 1, revelaT0: -1, ultSel: 0
     };
@@ -399,7 +403,7 @@
     const k = 1 - Math.exp(-dt / 500);
     c.figA += ((ehAtual ? (dentro ? 1 : modo === "ceu" ? 0.5 : 0.25) : 0) - c.figA) * k;
     c.foco += ((ehAtual && dentro ? 1 : 0) - c.foco) * k;
-    c.dim += ((ehAtual ? 1 : modo === "abertura" ? 0.8 : modo === "ceu" ? 0.5 : 0.18) - c.dim) * k;
+    c.dim += ((ehAtual ? 1 : modo === "abertura" ? 0.8 : modo === "ceu" ? 0.5 : 0.18) * (c.bloq ? 0.5 : 1) - c.dim) * k;
     if (c.revelaT0 >= 0) {
       c.revela = quieto ? 1 : clamp((t - c.revelaT0) / 1600, 0, 1);
       if (c.revela >= 1) c.revelaT0 = -1;
@@ -413,7 +417,7 @@
     const n = c.nuvem;
     const resp = quieto ? 1 : 0.92 + 0.08 * Math.sin(t * 0.0006 + c.i);
     ctx.globalCompositeOperation = "lighter";
-    ctx.globalAlpha = (0.45 + 0.55 * c.dim) * resp * (c.i === atual ? 1 : 0.7);
+    ctx.globalAlpha = (0.45 + 0.55 * c.dim) * resp * (c.i === atual ? 1 : 0.7) * (c.bloq ? 0.45 : 1);
     ctx.drawImage(n.tela, telaX(c.cx + n.x0), telaY(c.cy + n.y0), n.w * cam.s, n.h * cam.s);
 
     if (c.fig && c.figA > 0.01) {
@@ -426,6 +430,16 @@
       ctx.strokeStyle = "rgba(255,248,240,1)";
       ctx.globalAlpha = 0.15 * c.figA;
       ctx.lineWidth = 1 / cam.s; ctx.stroke(c.fig);
+      if (c.coracao) {
+        ctx.fillStyle = `rgba(${c.cores[2] || c.cores[0]},1)`;
+        ctx.globalCompositeOperation = "lighter";
+        ctx.globalAlpha = 0.22 * c.figA;
+        ctx.fill(c.coracao);
+        ctx.strokeStyle = "rgba(255,240,244,1)";
+        ctx.globalAlpha = 0.6 * c.figA;
+        ctx.lineWidth = 1.2 / cam.s;
+        ctx.stroke(c.coracao);
+      }
       if (c.rotulos.length && c.foco > 0.05) {
         ctx.globalCompositeOperation = "source-over";
         ctx.fillStyle = "#f3ecf2";
@@ -466,7 +480,7 @@
       const x2 = pb.x - (dx / d) * gap, y2 = pb.y - (dy / d) * gap;
       ctx.strokeStyle = "#f4f1ff";
       ctx.lineWidth = 1;
-      if (!(A.acesa && B.acesa)) {
+      if (c.bloq || !(A.acesa && B.acesa)) {
         ctx.setLineDash([1, 6]);
         ctx.globalAlpha = (0.28 + 0.2 * c.foco) * c.dim;
         ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
@@ -502,7 +516,7 @@
         ctx.globalAlpha = 0.45;
         ctx.drawImage(brilho, p.x - g / 2, p.y - g / 2, g, g);
       }
-      if (e.acesa) {
+      if (e.acesa && !c.bloq) {
         const g = 30 * R * pisca;
         ctx.globalAlpha = 0.95 * c.dim;
         ctx.drawImage(brilho, p.x - g / 2, p.y - g / 2, g, g);
@@ -614,6 +628,7 @@
 
   /* ---------------- placa, HUD e dicas ---------------- */
   function contagem(c) {
+    if (c.bloq) return "trancada  ·  em breve";
     const a = c.estrelas.filter((e) => e.acesa).length;
     const p = c.estrelas.length - a;
     const partes = [];
@@ -658,8 +673,13 @@
   }
 
   const primeiroTexto = (e) => (Array.isArray(e.texto) ? e.texto[0] : e.texto) || "";
-  const primeiraDoCeu = () => atual === 0 && sel === 0;
-  const ultimaDoCeu = () => atual === consts.length - 1 && sel === consts[atual].estrelas.length - 1;
+  // a próxima constelação destrancada naquela direção (-1 se não tiver)
+  function livre(i, d) {
+    for (let j = i + d; j >= 0 && j < consts.length; j += d) if (!consts[j].bloq) return j;
+    return -1;
+  }
+  const primeiraDoCeu = () => sel === 0 && livre(atual, -1) < 0;
+  const ultimaDoCeu = () => sel === consts[atual].estrelas.length - 1 && livre(atual, 1) < 0;
 
   function atualizarHud() {
     const c = consts[atual];
@@ -669,8 +689,9 @@
     if (modo === "ceu" || modo === "abertura") {
       meta.textContent = `constelação ${atual + 1} de ${consts.length}`;
       titulo.textContent = "";
-      texto.textContent = "";
-      acao.textContent = "entrar";
+      texto.textContent = c.bloq ? "essa ainda está trancada" : "";
+      acao.textContent = c.bloq ? "em breve" : "entrar";
+      acao.disabled = c.bloq;
       ant.disabled = atual === 0;
       prox.disabled = atual === consts.length - 1;
       ant.setAttribute("aria-label", consts[atual - 1] ? `Ir para ${consts[atual - 1].nome}` : "Anterior");
@@ -742,8 +763,8 @@
 
   // avançar / retroceder passando de uma constelação pra outra
   function pularConstelacao(d) {
-    const i = atual + d;
-    if (i < 0 || i >= consts.length) { tremer(); return; }
+    const i = livre(atual, d);
+    if (i < 0) { tremer(); return; }
     consts[atual].ultSel = sel;
     atual = i;
     const c = consts[i];
@@ -759,6 +780,7 @@
 
   function focar() {
     const c = consts[atual];
+    if (c.bloq) { tremer(); return; }
     setModo("foco");
     sel = clamp(c.ultSel, 0, c.estrelas.length - 1);
     revelar(c);
@@ -844,8 +866,9 @@
       links.appendChild(li);
     }
 
-    const ant = c.estrelas[sel - 1] || (consts[atual - 1] && consts[atual - 1].estrelas.at(-1));
-    const prox = c.estrelas[sel + 1] || (consts[atual + 1] && consts[atual + 1].estrelas[0]);
+    const iAnt = livre(atual, -1), iProx = livre(atual, 1);
+    const ant = c.estrelas[sel - 1] || (iAnt >= 0 && consts[iAnt].estrelas.at(-1));
+    const prox = c.estrelas[sel + 1] || (iProx >= 0 && consts[iProx].estrelas[0]);
     const bA = $("#mem-ant"), bP = $("#mem-prox");
     bA.hidden = !ant; bP.hidden = !prox;
     bA.textContent = ant ? `‹ ${ant.titulo}` : "";
@@ -892,9 +915,9 @@
   function zarpar() {
     if (modo !== "abertura") return;
     setModo("foco");
-    atual = 0;
+    atual = Math.max(0, livre(-1, 1));
     sel = 0;
-    revelar(consts[0], 900);
+    revelar(consts[atual], 900);
     atualizarPlaca();
     atualizarHud();
     moverCamera({ dur: 2400 });
@@ -1035,7 +1058,7 @@
     if (i < 0 || (i === atual && (!eid || consts[i].estrelas[sel]?.id === eid))) return;
     atual = i;
     const c = consts[i];
-    const k = c.estrelas.findIndex((e) => e.id === eid);
+    const k = c.bloq ? -1 : c.estrelas.findIndex((e) => e.id === eid);
     atualizarPlaca();
     if (k >= 0) {
       sel = k; c.ultSel = k;
@@ -1077,12 +1100,13 @@
     ab.hidden = true;
     atual = inicial;
     setModo("ceu");
-    const k = consts[inicial].estrelas.findIndex((e) => e.id === eid);
+    const k = consts[inicial].bloq ? -1 : consts[inicial].estrelas.findIndex((e) => e.id === eid);
     if (k >= 0) { sel = k; consts[inicial].ultSel = k; setModo("foco"); }
     atualizarPlaca();
     atualizarHud();
     moverCamera({ imediato: true });
   } else {
+    atual = Math.max(0, livre(-1, 1));
     setModo("abertura");
     atualizarPlaca();
     atualizarHud();

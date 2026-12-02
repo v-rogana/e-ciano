@@ -111,6 +111,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 #hud-acao::before, #hud-acao::after { content: ""; width: 22px; height: 1px; background: linear-gradient(90deg, transparent, var(--linha)); }
 #hud-acao::after { transform: scaleX(-1); }
 #hud-acao:hover { color: #fff; text-shadow: 0 0 14px rgba(255, 236, 210, .5); gap: 20px; }
+#hud-acao[disabled] { opacity: .45; pointer-events: none; }
 .hud-seta {
   width: 52px; height: 52px; background: none; border: 0;
   font-family: var(--f-nome); font-size: 40px; line-height: 1; color: rgba(240, 228, 210, .6);
