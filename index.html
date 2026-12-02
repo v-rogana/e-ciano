@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>e-ciano</title>
+  <meta name="description" content="Um céu pra guardar o que a gente ama.">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#060a17">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-10 -10 20 20'%3E%3Crect x='-10' y='-10' width='20' height='20' rx='4' fill='%23060a17'/%3E%3Cpath d='M0,-7 Q1,-1 7,0 Q1,1 0,7 Q-1,1 -7,0 Q-1,-1 0,-7Z' fill='%237fe3ee'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono&family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=Spectral:ital,wght@0,300;0,400;0,600;1,300;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/estilo.css">
+</head>
+<body class="modo-abertura">
+
+  <canvas id="fundo" aria-hidden="true"></canvas>
+
+  <svg id="ceu" aria-label="Céu de constelações">
+    <defs>
+      <radialGradient id="halo">
+        <stop offset="0" stop-color="#bff4fa" stop-opacity=".55"/>
+        <stop offset=".35" stop-color="#7fe3ee" stop-opacity=".16"/>
+        <stop offset="1" stop-color="#7fe3ee" stop-opacity="0"/>
+      </radialGradient>
+    </defs>
+    <g id="mundo"></g>
+  </svg>
+
+  <div id="mar" aria-hidden="true">
+    <svg id="barcos"></svg>
+  </div>
+
+  <!-- topo: nome da constelação, como no céu do Skyrim -->
+  <header id="placa" aria-live="polite">
+    <p class="marca">e-ciano</p>
+    <h1 id="placa-nome"></h1>
+    <p id="placa-sub"></p>
+    <p id="placa-conta"></p>
+  </header>
+
+  <nav id="rumo" aria-label="Navegar pelo céu">
+    <button id="ir-anterior" class="rumo-seta" type="button">
+      <span aria-hidden="true">‹</span><span class="rumo-nome"></span>
+    </button>
+    <button id="ir-proxima" class="rumo-seta" type="button">
+      <span class="rumo-nome"></span><span aria-hidden="true">›</span>
+    </button>
+  </nav>
+
+  <button id="voltar" type="button" hidden>‹ ver o céu inteiro</button>
+
+  <p id="legenda" aria-hidden="true">
+    <span class="leg-acesa"></span> já vivemos
+    <span class="leg-apagada"></span> ainda vamos
+  </p>
+
+  <aside id="carta" aria-labelledby="carta-titulo" hidden>
+    <button id="carta-fechar" type="button" aria-label="Fechar memória">×</button>
+    <p id="carta-eyebrow"></p>
+    <h2 id="carta-titulo"></h2>
+    <p id="carta-data"></p>
+    <div id="carta-corpo"></div>
+    <div id="carta-fotos"></div>
+    <ul id="carta-links"></ul>
+    <nav id="carta-vizinhas" aria-label="Outras estrelas desta constelação">
+      <button id="carta-ant" type="button"></button>
+      <button id="carta-prox" type="button"></button>
+    </nav>
+  </aside>
+
+  <section id="abertura">
+    <div class="abertura-miolo">
+      <p class="abertura-sobre">um céu pra guardar o que a gente ama</p>
+      <h1 class="abertura-marca">e<span>-</span>ciano</h1>
+      <button id="zarpar" type="button">zarpar</button>
+    </div>
+  </section>
+
+  <dialog id="lupa">
+    <figure>
+      <img id="lupa-img" alt="">
+      <figcaption id="lupa-legenda"></figcaption>
+    </figure>
+    <form method="dialog"><button type="submit" aria-label="Fechar foto">×</button></form>
+  </dialog>
+
+  <noscript><p class="sem-js">O céu precisa de JavaScript ligado pra aparecer.</p></noscript>
+
+  <script src="dados/memorias.js"></script>
+  <script src="js/ceu.js"></script>
+</body>
+</html>
